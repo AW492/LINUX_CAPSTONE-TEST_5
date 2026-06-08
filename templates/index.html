@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>GCPA</title>
+</head>
+<body>
+    <script src="/static/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <div class = "page-header">
+        <h1 class="page-title">GCPA</h1>
+        <img src="/static/images/logo image.jpg" class="logo">
+
+        <div class="mode-buttons">
+            <button class="mode-btn" onclick="changeMode('LEARNING')" id="learning_mode_btn">Learning Mode</button>
+            <button class="mode-btn" onclick="changeMode('DEMO')" id="demo_mode_btn">Demo Mode</button>
+        </div>
+    </div>
+    <div id="calibration_block">
+        Calibration triggered...Hold wrist in Neutral Position. (<span id="calib_clock">0</span>s left)
+    </div>
+
+    <!--LEARNING MODE CONTAINER-->
+    <div id="learning_mode">
+
+        <h1 class="section-title">Learning Mode</h1>
+        <!--<h2 id="gesture_label">Waiting...</h2>-->
+        <div class="learning-layout"> 
+
+            <svg id="handSvg" width="550" height="650" viewBox="0 0 220 260">
+                <defs>
+                    <clipPath id="clip0"><rect id="cr0" x="14" y="260" width="26" height="260"/></clipPath>
+                    <clipPath id="clip1"><rect id="cr1" x="42" y="260" width="26" height="260"/></clipPath>
+                    <clipPath id="clip2"><rect id="cr2" x="74" y="260" width="26" height="260"/></clipPath>
+                    <clipPath id="clip3"><rect id="cr3" x="106" y="260" width="26" height="260"/></clipPath>
+                    <clipPath id="clip4"><rect id="cr4" x="138" y="260" width="22" height="260"/></clipPath>
+                </defs>
+
+                <!-- Palm -->
+                <rect x="30" y="150" width="130" height="90" rx="12" fill="#d4b896"/>
+
+                <!-- Fingers base (grey/skin) -->
+                <rect x="14"  y="120" width="26" height="70"  rx="13" fill="#c8a882" transform="rotate(-15 27 155)"/>
+                <rect x="42"  y="60"  width="26" height="100" rx="13" fill="#c8a882"/>
+                <rect x="74"  y="45"  width="26" height="115" rx="13" fill="#c8a882"/>
+                <rect x="106" y="55"  width="26" height="105" rx="13" fill="#c8a882"/>
+                <rect x="138" y="80"  width="22" height="80"  rx="11" fill="#c8a882"/>
+
+                <!-- Fingers active overlay (blue, clipped) -->
+                <rect x="14"  y="120" width="26" height="70"  rx="13" fill="#4A90D9" clip-path="url(#clip0)" transform="rotate(-15 27 155)"/>
+                <rect x="42"  y="60"  width="26" height="100" rx="13" fill="#4A90D9" clip-path="url(#clip1)"/>
+                <rect x="74"  y="45"  width="26" height="115" rx="13" fill="#4A90D9" clip-path="url(#clip2)"/>
+                <rect x="106" y="55"  width="26" height="105" rx="13" fill="#4A90D9" clip-path="url(#clip3)"/>
+                <rect x="138" y="80"  width="22" height="80"  rx="11" fill="#4A90D9" clip-path="url(#clip4)"/>
+
+                <!-- lines to create the knuckle effect -->
+                <line x1="42"  y1="150" x2="68"  y2="150" stroke="#b8956e" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="74"  y1="150" x2="100" y2="150" stroke="#b8956e" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="106" y1="150" x2="132" y2="150" stroke="#b8956e" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="138" y1="150" x2="160" y2="150" stroke="#b8956e" stroke-width="1.5" stroke-linecap="round"/>
+
+                <!-- Degree readouts -->
+                <!--
+                <text id="deg0" x="27"  y="108" text-anchor="middle" font-size="9" fill="#4A90D9" font-weight="bold">0°</text>
+                <text id="deg1" x="55"  y="52"  text-anchor="middle" font-size="9" fill="#4A90D9" font-weight="bold">0°</text>
+                <text id="deg2" x="87"  y="37"  text-anchor="middle" font-size="9" fill="#4A90D9" font-weight="bold">0°</text>
+                <text id="deg3" x="119" y="47"  text-anchor="middle" font-size="9" fill="#4A90D9" font-weight="bold">0°</text>
+                <text id="deg4" x="149" y="72"  text-anchor="middle" font-size="9" fill="#4A90D9" font-weight="bold">0°</text>
+                -->
+
+                <!-- Labelling for each finger -->
+                <text x="27"  y="252" text-anchor="middle" font-size="9" fill="#888">T</text>
+                <text x="55"  y="252" text-anchor="middle" font-size="9" fill="#888">I</text>
+                <text x="87"  y="252" text-anchor="middle" font-size="9" fill="#888">M</text>
+                <text x="119" y="252" text-anchor="middle" font-size="9" fill="#888">R</text>
+                <text x="149" y="252" text-anchor="middle" font-size="9" fill="#888">P</text>
+            </svg>
+
+            <div class="info-column">
+
+                <div class="finger-key"> 
+                <strong>Finger Key</strong>
+                <table style="margin-top: 6px; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 3px 10px 3px 0; font-weight: 500; color: #4A90D9;">T</td>
+                            <td style="padding: 3px 0;">Thumb</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 10px 3px 0; font-weight: 500; color: #4A90D9;">I</td>
+                            <td style="padding: 3px 0;">Index Finger</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 10px 3px 0; font-weight: 500; color: #4A90D9;">M</td>
+                            <td style="padding: 3px 0;">Middle Finger</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 10px 3px 0; font-weight: 500; color: #4A90D9;">R</td>
+                            <td style="padding: 3px 0;">Ring Finger</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 3px 10px 3px 0; font-weight: 500; color: #4A90D9;">P</td>
+                            <td style="padding: 3px 0;">Pinky Finger</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="gesture-card">
+                    <h3 id="gesture_name" style="margin: 0 0 10px 0;">Waiting...</h3>
+                    <p id="gesture_fact" style="margin: 0; line-height: 1.6; color: #555; font-size: 14px;"></p>
+                    <img id="gesture_fact_pic" src="" alt="Gesture Detected" style="margin-top: 15px; width: 220px; height: auto; border-radius: 10px; display: none;">
+
+                </div>
+
+            </div>  
+
+            <div class="chart-column">
+                <canvas id="flexChart">Finger Bends</canvas>
+                <canvas id="imuChart">Wrist Movements</canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="demo_mode">
+
+        <h1 style="text-align: center;">Demo Mode</h1>
+        <p id="demo_status" style="text-align: center;">Not yet activated. Press button above or the green button on the 3D Arm Model</p>
+
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px; justify-content: center;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <button class="demo_mod_btn" data-move="openHand" onclick="sendDemoModeCommand('openHand')"><img src="/static/images/OpenHand.png" style="width: 40px; height: 40px; display: block; margin: auto;"><span>Open Hand</span></button><!--1-->
+                <button class="demo_mod_btn" data-move="closeHand" onclick="sendDemoModeCommand('closeHand')"><img src="/static/images/CloseHand.jpg" style="width: 40px; height: 40px; display: block; margin: auto;"><span>Close Hand</span></button><!--2-->
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <button class="demo_mod_btn" data-move="pointing" onclick="sendDemoModeCommand('pointing')"><img src="/static/images/pointing.png" style="width: 40px; height: 40px; display: block; margin: auto;"><span>Pointing</span></button><!--3-->
+                <button class="demo_mod_btn" data-move="thumbsUp" onclick="sendDemoModeCommand('thumbsUp')"><img src="/static/images/Thumbs-Up.png" style="width: 40px; height: 40px; display: block; margin: auto;"><span>Thumbs Up</span></button><!--4-->
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <button class="demo_mod_btn" data-move="peaceOutSign" onclick="sendDemoModeCommand('peaceOutSign')"><img src="/static/images/PeaceSign.png" style="width: 40px; height: 40px; display: block; margin: auto;"><span>Peace Sign</span></button><!--5-->
+            <button class="demo_mod_btn" data-move="handWave" onclick="sendDemoModeCommand('handWave')"><img src="/static/images/waving-hand.png" style="width: 40px; height: 40px; display: block; margin: auto;"><span>Hello!</span></button><!--6-->
+            </div>
+        </div>
+        <p id="active_move" style="margin-top: 16px; font-size: 14px; color: #4A90D9; font-weight: bold;"></p>
+    </div>
+
+    <script>
+        let lastGesture = -1;
+        let currentMode = 'LEARNING'; //edit Saturday
+
+        // Build N datasets with distinct labels
+        function makeDatasets(count, labelPrefix) {
+            return Array.from({ length: count }, (_, i) => ({
+                label: `${labelPrefix} ${i + 1}`,
+                data: [],
+                borderWidth: 2,
+                fill: false
+            }));
+        }
+        const flex_Min = [1550, 1330, 1350, 1295, 1460];
+        const flex_Max = [3440, 2920, 3220, 2710, 3150];
+
+        const fingerTops    = [120, 60, 45, 55, 80];
+        const fingerHeights = [70, 100, 115, 105, 80];
+        const clipXs        = [14, 42, 74, 106, 138];
+        const clipWidths    = [26, 26, 26, 26, 22];
+
+        const GESTURE_NAMES = {
+            0: "Neutral",
+            1: "Flexion",
+            2: "Extension",
+            3: "Radial Deviation",
+            4: "Ulnar Deviation",
+            5: "Pronation",
+            6: "Supination"
+        };
+
+        const GESTURE_FACT = {
+        0: "All muscles at resting length. No dominant activation.",
+        1: "Activated by the flexor carpi radialis and flexor carpi ulnaris, bending the wrist toward the forearm.",
+        2: "Activated by the extensor carpi radialis and extensor carpi ulnaris, raising the back of the hand.",
+        3: "Driven by the flexor carpi radialis and extensor carpi radialis, tilting toward the thumb side.",
+        4: "Driven by the flexor carpi ulnaris and extensor carpi ulnaris, tilting toward the little finger side.",
+        5: "Contraction of the pronator teres and pronator quadratus, rotating the palm to face downward.",
+        6: "Activation of the supinator muscle and biceps brachii, rotating the palm to face upward."
+        };
+
+        const GESTURE_FACT_IMAGE = {
+            0:"/static/images/neutral_pic.PNG",
+            1:"/static/images/flexion_pic.PNG",
+            2:"/static/images/extension_pic.PNG",
+            3:"/static/images/radial_deviation_pic.PNG",
+            4:"/static/images/ulnar_pic.PNG",
+            5:"/static/images/pronation_pic.PNG",
+            6:"/static/images/supination_pic.PNG"
+        };
+
+        function mapRange(val, inMin, inMax, outMin, outMax) {
+            return (val - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
+        }
+
+        function setFinger(i, angle) {
+            const pct   = Math.min(1, Math.max(0, angle / 180));
+            const h     = fingerHeights[i];
+            const fillH = pct * h;
+            const fillY = fingerTops[i] + h - fillH;
+            const cr    = document.getElementById('cr' + i);
+            cr.setAttribute('y', fillY);
+            cr.setAttribute('height', fillH + 10);
+            //document.getElementById('deg' + i).textContent = Math.round(angle) + '°';
+        }
+
+        //CHART SECTION PART
+        const chart_flex = new Chart(document.getElementById('flexChart'), {
+            type: 'line',
+            data: { labels: [], datasets: [
+                {label: 'Thumb', data: [], border: 2, fill: false},
+                {label: 'Index', data: [], border: 2, fill: false},
+                {label: 'Middle', data: [], border: 2, fill: false},
+                {label: 'Ring', data: [], border: 2, fill: false},
+                {label: 'Pinky', data: [], border: 2, fill: false},
+            ]},
+            options: {
+                animation: false,
+                scales: {
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 10
+                        }
+                    }
+                }
+            }
+        });
+
+        const chart_imu = new Chart(document.getElementById('imuChart'), {
+            type: 'line',
+            data: { labels: [], datasets:[
+                {label: 'Pitch', data:[], borderWidth: 2, fill: false},
+                {label: 'Roll', data:[], borderWidth: 2, fill: false},
+                {label: 'Yaw', data:[], borderWidth: 2, fill: false},
+                ]
+            }, 
+            options: {
+                animation: false, 
+                scales: {
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 10
+                        }
+                    }
+                }
+            }
+        });
+
+        function updateMode(mode) {
+            currentMode = mode; //edit Saturday
+            console.log("updateMode called with:", mode);
+            const learning = document.getElementById('learning_mode');
+            const demo = document.getElementById('demo_mode');
+
+            if (mode === 'LEARNING') {
+                learning.style.opacity = '1';
+                learning.style.pointerEvents = 'auto';
+                learning.style.border = '2px solid #4A90D9';
+                demo.style.opacity = '0.4';
+                demo.style.pointerEvents = 'none';
+                demo.style.border = '2px solid #ccc';
+                document.getElementById('demo_status').textContent = 'Not yet activated. Press button or input serial monitor command';
+
+                //Monday edit 
+                document.querySelectorAll('.demo_mod_btn').forEach(btn => {
+                    btn.style.opacity = '1';
+                    btn.style.pointerEvents = 'auto';
+                });
+                //Monday edit 
+            } else {
+                demo.style.opacity = '1';
+                demo.style.pointerEvents = 'auto';
+                demo.style.border = '2px solid #4A90D9';
+                learning.style.opacity = '0.4';
+                learning.style.pointerEvents = 'none';
+                learning.style.border = '2px solid #ccc';
+                document.getElementById('demo_status').textContent = 'Demo Mode active.';
+            }
+        }
+
+    async function changeMode(mode){
+            updateMode(mode);
+            const L_btn = document.getElementById('learning_mode_btn');
+            const D_btn = document.getElementById('demo_mode_btn');
+            if(mode === 'LEARNING'){
+                L_btn.style.background ='#4A90D9';
+                L_btn.style.borderColor = '#4A90D9';
+                L_btn.style.color = 'white';
+                D_btn.style.background = 'white';
+                D_btn.style.borderColor = '#ccc';
+                D_btn.style.color = "#555";
+            }else{
+                D_btn.style.background ='#4A90D9';
+                D_btn.style.borderColor = '#4A90D9';
+                D_btn.style.color = 'white';
+                L_btn.style.background = 'white';
+                L_btn.style.borderColor = '#ccc';
+                L_btn.style.color = "#555";
+            }
+
+            try{
+                const response = await fetch('/mode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({arm_mode: mode})
+                });
+
+                if(response.ok){
+                    console.log("Arm Mode activated: " + mode);
+                }else {
+                    console.error("Failed to activate mode");
+                }
+            } catch (err){
+                console.error("Error activating mode:", err);
+            }
+        }
+
+        async function sendDemoModeCommand(movement) {
+            try{
+                const response = await fetch('/demo_command', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({demo_move: movement})
+                });
+
+                if(response.ok){
+                    console.log("Demo Mode Command sent:");
+                    
+                    //Monday edit 
+                    if (movement === 'openHand'){
+                        //button restoration after dimming 
+                        document.querySelectorAll('.demo_mod_btn').forEach(btn => {
+                            btn.style.opacity = '1';
+                            btn.style.pointerEvents = 'auto';
+                        });
+                        return;
+                    }
+                    document.querySelectorAll('.demo_mod_btn').forEach(btn => {
+                        btn.style.opacity = '0.4';
+                        btn.style.pointerEvents = 'none';
+                    });
+
+                    const openHand_button = document.querySelector('.demo_mod_btn[data-move="openHand"]');
+                    openHand_button.style.opacity = 1;
+                    openHand_button.style.pointerEvents = 'auto';
+                    // Monday edit 
+
+                }else {
+                    console.error("Failed to send command");
+                }
+            } catch (err){
+                console.error("Error sending:", err);
+            }
+            
+        }
+
+        //WEB SOCKET PART
+
+        const socket = new WebSocket("ws://" + window.location.host + "/ws");
+
+        let timer_calib = null;
+
+        socket.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            //console.log("Gesture:", data.gesture);
+            //console.log("Raw message:", event.data);
+            console.log("Received: ", data);
+
+            //let timer_calib = null;
+
+            if(data.calib_rating) {
+                document.getElementById('calibration_block').style.display = 'block';
+                document.getElementById('calib_clock').textContent = data.calib_clock;
+
+                if(timer_calib) clearTimeout(timer_calib);
+
+                timer_calib = setTimeout(() => {
+                    document.getElementById('calibration_block').style.display = 'none';
+                    timer_calib = null;
+                }, (data.calib_clock + 1) * 1000);
+            }
+            //else{
+                //document.getElementById('calibration_block').style.display = 'none';
+            //}
+
+            if(data.mode && !data.flex_adc){
+                updateMode(data.mode);
+                const L_btn = document.getElementById('learning_mode_btn');
+                const D_btn = document.getElementById('demo_mode_btn');
+                if(data.mode === 'LEARNING'){
+                    L_btn.style.background ='#4A90D9';
+                    L_btn.style.borderColor = '#4A90D9';
+                    L_btn.style.color = 'white';
+                    D_btn.style.background = 'white';
+                    D_btn.style.borderColor = '#ccc';
+                    D_btn.style.color = "#555";
+                }else{
+                    D_btn.style.background ='#4A90D9';
+                    D_btn.style.borderColor = '#4A90D9';
+                    D_btn.style.color = 'white';
+                    L_btn.style.background = 'white';
+                    L_btn.style.borderColor = '#ccc';
+                    L_btn.style.color = "#555";
+                }
+                return;
+            }
+
+            if(data.demo_move && !data.flex_adc){
+                document.querySelectorAll('.demo_mod_btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.move === data.demo_move);
+                });
+                document.getElementById('active_move').textContent = `Active move: ${data.demo_move.replace('_', ' ')}`;
+                return;
+            }
+
+                        // Gesture change detection
+            if (data.gesture !== lastGesture) {
+                lastGesture = data.gesture;
+
+                const name = GESTURE_NAMES[data.gesture] ?? "Unknown";
+                const fact = GESTURE_FACT[data.gesture] ?? "";
+                const gesture_pic = document.getElementById('gesture_fact_pic');
+
+
+                // Update text on screen
+                document.getElementById('gesture_name').textContent = name;
+                document.getElementById('gesture_fact').textContent = fact;
+
+                gesture_pic.src = GESTURE_FACT_IMAGE[data.gesture];
+                gesture_pic.style.display = 'block';
+
+                // Speak the gesture name
+                speechSynthesis.cancel();  //edit Saturday
+                const utterance = new SpeechSynthesisUtterance(name);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                speechSynthesis.speak(utterance);
+            }
+
+            if (currentMode === 'LEARNING'){
+                    //live updating of palm
+                [data.flex_adc[0], data.flex_adc[2]] = [data.flex_adc[2],data.flex_adc[0]];
+
+                for(let i = 0; i < 5; i++){
+                    const angle = mapRange(data.flex_adc[i], flex_Min[i], flex_Max[i], 0, 180);
+                    setFinger(i, angle);
+
+                }
+
+                const now = new Date();
+                const timestamp = now.getHours().toString().padStart(2,'0') + ':' +
+                    now.getMinutes().toString().padStart(2,'0') + ':' +
+                    now.getSeconds().toString().padStart(2,'0') + '.' +
+                    now.getMilliseconds().toString().padStart(3,'0');
+        
+                   // -- Flex chart --
+            chart_flex.data.labels.push(timestamp);
+            for (let i = 0; i < 5; i++) {
+                chart_flex.data.datasets[i].data.push(data.flex_adc[i]);
+            }
+            if (chart_flex.data.labels.length > 50) {
+                chart_flex.data.labels.shift();
+                chart_flex.data.datasets.forEach(ds => ds.data.shift());
+            }
+            chart_flex.update();
+
+            // -- IMU chart --
+            chart_imu.data.labels.push(timestamp);
+            for (let i = 0; i < 3; i++) {
+                chart_imu.data.datasets[i].data.push(data.servo_wrist_ang[i]); 
+            }
+            if (chart_imu.data.labels.length > 50) {
+                chart_imu.data.labels.shift();
+                chart_imu.data.datasets.forEach(ds => ds.data.shift());
+            }
+            chart_imu.update();
+            }
+            
+            
+
+        };
+    </script>
+</body>
+</html>
